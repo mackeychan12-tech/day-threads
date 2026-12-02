@@ -417,11 +417,17 @@ test('duplicate special dates resolve consistently and valid leap dates are reta
 
 test('unknown holiday years warn only when built-in holidays are enabled', () => {
   const { app, element } = createApp();
-  app.cols = app.buildColumns(2027, 1);
-  app.renderHolNote(2027, 1);
+  const lastKnownYear = Math.max(...Object.keys(app.HOLIDAYS).map(Number));
+  const unknownYear = lastKnownYear + 1;
+  app.cols = app.buildColumns(lastKnownYear, 6);
+  app.renderHolNote(lastKnownYear, 6);
+  assert.equal(element('holNote').hidden, true);
+  app.cols = app.buildColumns(unknownYear, 6);
+  app.renderHolNote(unknownYear, 6);
   assert.equal(element('holNote').hidden, false);
+  assert.ok(element('holNote').textContent.includes(String(unknownYear)));
   app.applySettings(settings(app, { useHolidays: false }), true);
-  app.renderHolNote(2027, 1);
+  app.renderHolNote(unknownYear, 6);
   assert.equal(element('holNote').hidden, true);
 });
 

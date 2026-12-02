@@ -28,7 +28,7 @@ It is intended for personal use with little setup and data you control. The two 
 - **Carry work forward:** by default, unfinished past items move to today with their timers paused. Daily and cumulative effort are shown separately; automatic carry-over can be disabled.
 - **History and reports:** browse past days in a read-only calendar view and copy a daily report of completed and unfinished items.
 - **Weekly Gantt:** separate monthly pages, click or paint occupied weeks, add week-wide notes and project notes, reorder projects, create custom groups, mark projects complete, or carry them to next month.
-- **Working-day display:** choose regular working weekdays, the first day of the week, and individual date overrides. Chinese public holidays and makeup working weekends for 2025 and 2026 are enabled by default; schedules do not update automatically.
+- **Working-day display:** choose regular working weekdays, the first day of the week, and individual date overrides. Chinese public holidays and makeup working weekends for 2025 through 2027 are enabled by default; schedules do not update automatically.
 - **Local data file:** Chrome and Edge can connect to the same `看板数据.json` file. The app checks for changes when you return and before saving; detected conflicts ask you to choose a version and download the other as a backup.
 - **Themes:** choose system, light, or dark directly in the header or in Settings.
 
@@ -65,7 +65,7 @@ Open Settings to adjust the following. Defaults preserve the original workflow.
 |---|---|
 | Daily break | Subtract 12:00–13:00; disable it or choose one same-day interval. The start must precede the end; overnight breaks are not supported. |
 | Regular working weekdays and week start | Monday–Friday for the Gantt header. Weeks start Monday by default in both the Gantt and history calendar. |
-| Chinese holidays and makeup days | Use the built-in 2025 and 2026 calendar; can be disabled. Unknown years use your regular weekdays and show a notice. |
+| Chinese holidays and makeup days | Use the built-in 2025 through 2027 calendar; can be disabled. Unknown years use your regular weekdays and show a notice. |
 | Date overrides | Set individual dates as working or non-working; overrides holidays and regular weekdays. |
 | Carry unfinished items forward | Enabled; carried items remain paused until resumed. |
 | Concurrent timers | Enabled; optionally allow only one running item. |

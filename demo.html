@@ -436,25 +436,19 @@
   .addbar input::placeholder{ color:var(--text-3); }
   .addbar .btn{ height:46px; border-radius:12px; padding:0 17px; font-size:13.5px; }
 
-  /* —— 正在做：这一页的主角，唯一有实底和色边的卡片 —— */
+  /* —— 正在做：正在计时的卡片用主题底色区分 —— */
   .nowcard{
     position:relative; overflow:hidden; border-radius:15px; padding:16px 18px 15px;
     display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; column-gap:14px;
     background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow);
   }
   .nowcard.run{
-    border-color:color-mix(in srgb, var(--accent) 42%, var(--line));
-    background:
-      linear-gradient(135deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent 58%),
-      var(--surface);
+    --running-mark:color-mix(in srgb, var(--text) 55%, var(--accent));
+    --running-detail:color-mix(in srgb, var(--text) 68%, var(--text-2));
+    background:#E2DEFF;
+    border-color:transparent;
   }
-  /* 左边那道走动的光带＝还在计时 */
-  .nowcard.run::before{
-    content:""; position:absolute; left:0; top:0; bottom:0; width:3px;
-    background:linear-gradient(180deg,var(--accent),var(--primary),var(--accent));
-    background-size:100% 200%; animation:flow 2.6s linear infinite;
-  }
-  @keyframes flow{ from{ background-position:0 0; } to{ background-position:0 -200%; } }
+  :root[data-theme="dark"] .nowcard.run{ background:#332D54; }
   .nowcard.pause{ border-style:dashed; }
   .nowcard.pause .nowtime{ color:var(--text-3); }
 
@@ -462,10 +456,14 @@
   /* 扩散的光圈就是圆点自己的外轮廓往外推。
      不另起一层做放大：系统开了 125%/150% 缩放时，单独一层会被对齐到整像素，
      和圆点差出半个到一个像素，看着就不同心了。外轮廓跟圆点画在一起，永远同心 */
-  .nowcard.run .pulse{ animation:halo 1.9s cubic-bezier(0,.2,.8,1) infinite; }
+  .nowcard.run .pulse{ background:var(--running-mark); }
+  @media (prefers-reduced-motion: no-preference){
+    .nowcard.run .pulse{ animation:halo 2.8s ease-out infinite; }
+    .nowcard.run.lit .pulse{ animation:popdot .42s cubic-bezier(.2,.9,.3,1.6), halo 2.8s ease-out infinite; }
+  }
   @keyframes halo{
-    0%  { outline:2px solid color-mix(in srgb, var(--accent) 85%, transparent); outline-offset:0; }
-    100%{ outline:2px solid color-mix(in srgb, var(--accent) 0%,  transparent); outline-offset:8px; }
+    0%       { outline:2px solid color-mix(in srgb, var(--running-mark) 55%, transparent); outline-offset:1px; }
+    72%,100% { outline:2px solid transparent; outline-offset:6px; }
   }
   .nowcard.pause .pulse{ background:var(--text-3); }
 
@@ -483,7 +481,12 @@
   }
   .nowtime .sec{ font-size:.6em; opacity:.5; letter-spacing:0; margin-left:1px; }
   :root[data-theme="dark"] .nowtime{ color:#a8a2e0; }
+  .nowcard.run .nowtime{ color:var(--text); }
+  .nowcard.run .nowmeta, .nowcard.run .nowtime .sec{ color:var(--running-detail); }
+  .nowcard.run .nowtime .sec{ opacity:1; }
+  .nowcard.run .nowtitle.editing{ box-shadow:0 1px 0 var(--running-mark); }
   .nowops{ flex:none; display:flex; gap:6px; margin-left:4px; }
+  .nowcard.run .nowops .btn:focus-visible{ outline-color:var(--text); }
 
   /* 今天这件事推进过哪几段，中间的空白就是被打断的地方 */
   .tspan{
@@ -491,6 +494,8 @@
     border-radius:99px; background:var(--line); overflow:hidden;
   }
   .tspan i{ position:absolute; top:0; bottom:0; border-radius:99px; background:var(--accent); }
+  .nowcard.run .tspan{ background:color-mix(in srgb, var(--text) 15%, transparent); }
+  .nowcard.run .tspan i{ background:var(--running-mark); }
 
   .tagsm{
     display:inline-flex; align-items:center; height:17px; padding:0 7px; border-radius:99px;
@@ -500,6 +505,7 @@
   :root[data-theme="dark"] .tagsm{ color:#b4aee8; }
   .tagsm.carry{ background:color-mix(in srgb, #FF9500 16%, transparent); color:#c77a00; }
   :root[data-theme="dark"] .tagsm.carry{ color:#ffb84d; }
+  .nowcard.run .tagsm.carry{ background:light-dark(#fff1d6,#3a2a18); color:light-dark(#805100,#ffbf66); }
 
   /* —— 今日小结：放在最后，当页脚读 —— */
   .daystat{
@@ -646,7 +652,7 @@
   }
   .doneslot .slothint{ margin-left:auto; font-weight:500; font-size:11.5px; opacity:.7; }
   @media (prefers-reduced-motion: reduce){
-    .doneslot, .doneslot .slotcheck, .nowcard.run .pulse{ animation:none; }
+    .doneslot, .doneslot .slotcheck{ animation:none; }
     .doneslot .slotcheck path{ animation:none; stroke-dashoffset:0; }
   }
 
@@ -743,13 +749,6 @@
     100%{ transform:scale(1); }
   }
 
-  /* 刚开始计时：左边那道光带先亮起来，再转入循环流动 */
-  .nowcard.run.lit::before{
-    animation:lightup .46s cubic-bezier(.2,.85,.3,1), flow 2.6s linear .46s infinite;
-  }
-  @keyframes lightup{ from{ transform:scaleY(0); } to{ transform:scaleY(1); } }
-  .nowcard.run.lit::before{ transform-origin:top; }
-  .nowcard.run.lit .pulse{ animation:popdot .42s cubic-bezier(.2,.9,.3,1.6), halo 1.9s cubic-bezier(0,.2,.8,1) infinite; }
   .rowcard.fin .txt2{
     font-size:13.5px; color:var(--text-3);
     text-decoration:line-through; text-decoration-color:color-mix(in srgb,var(--text-3) 55%,transparent);
@@ -2523,7 +2522,7 @@ function renderZones(items, live){
 function doingCard(it, live, range){
   var card=el("div","nowcard dragitem "+(it.running?"run":"pause")+(seen(it.id)?"":" in"));
   card.dataset.fid=it.id;
-  if(it.id===justStart) card.classList.add("lit");   /* 刚开始走表：光带点亮 */
+  if(it.id===justStart) card.classList.add("lit");   /* 刚开始走表：圆点轻弹 */
   card.appendChild(el("span","pulse"));
 
   var main=el("div","nowmain");

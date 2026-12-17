@@ -443,28 +443,31 @@
     background:var(--surface); border:1px solid var(--line); box-shadow:var(--shadow);
   }
   .nowcard.run{
+    --running-bg:#F8F7FF;
+    --running-peak:#E6DEFF;
+    --running-text:#42366B;
     --running-mark:color-mix(in srgb, var(--text) 55%, var(--accent));
-    --running-detail:color-mix(in srgb, var(--text) 68%, var(--text-2));
-    background:#E2DEFF;
+    --running-detail:color-mix(in srgb, var(--running-text) 68%, var(--text-2));
+    background:var(--running-bg);
     border-color:transparent;
   }
-  :root[data-theme="dark"] .nowcard.run{ background:#332D54; }
+  :root[data-theme="dark"] .nowcard.run{
+    --running-bg:#41396E;
+    --running-peak:#38315E;
+    --running-text:#FCFAFF;
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .nowcard.run{ animation:card-breathe 3s ease-in-out infinite; }
+  }
+  @keyframes card-breathe{
+    0%,100%{ background-color:var(--surface); }
+    50%{ background-color:var(--running-peak); }
+  }
   .nowcard.pause{ border-style:dashed; }
   .nowcard.pause .nowtime{ color:var(--text-3); }
 
   .pulse{ flex:none; width:10px; height:10px; border-radius:50%; background:var(--accent); position:relative; }
-  /* 扩散的光圈就是圆点自己的外轮廓往外推。
-     不另起一层做放大：系统开了 125%/150% 缩放时，单独一层会被对齐到整像素，
-     和圆点差出半个到一个像素，看着就不同心了。外轮廓跟圆点画在一起，永远同心 */
   .nowcard.run .pulse{ background:var(--running-mark); }
-  @media (prefers-reduced-motion: no-preference){
-    .nowcard.run .pulse{ animation:halo 2.8s ease-out infinite; }
-    .nowcard.run.lit .pulse{ animation:popdot .42s cubic-bezier(.2,.9,.3,1.6), halo 2.8s ease-out infinite; }
-  }
-  @keyframes halo{
-    0%       { outline:2px solid color-mix(in srgb, var(--running-mark) 55%, transparent); outline-offset:1px; }
-    72%,100% { outline:2px solid transparent; outline-offset:6px; }
-  }
   .nowcard.pause .pulse{ background:var(--text-3); }
 
   .nowmain{ min-width:0; }
@@ -481,7 +484,7 @@
   }
   .nowtime .sec{ font-size:.6em; opacity:.5; letter-spacing:0; margin-left:1px; }
   :root[data-theme="dark"] .nowtime{ color:#a8a2e0; }
-  .nowcard.run .nowtime{ color:var(--text); }
+  .nowcard.run .nowtitle, .nowcard.run .nowtime{ color:var(--running-text); }
   .nowcard.run .nowmeta, .nowcard.run .nowtime .sec{ color:var(--running-detail); }
   .nowcard.run .nowtime .sec{ opacity:1; }
   .nowcard.run .nowtitle.editing{ box-shadow:0 1px 0 var(--running-mark); }
@@ -726,7 +729,6 @@
   }
   @keyframes tickdraw{ to{ stroke-dashoffset:0; } }
   /* 勾子本身就是描出来的，绿点不必再弹一下——同一个小圆点上两个动画会抖 */
-  @keyframes popdot{ 0%{ transform:scale(.3); } 60%{ transform:scale(1.18); } 100%{ transform:scale(1); } }
   /* 刚落定的那一行，一道绿光扫过去当作"记下了"的回执 */
   .rowcard.fin.sweep{ position:relative; overflow:hidden; }
   .rowcard.fin.sweep::after{
@@ -2418,7 +2420,7 @@ function startItem(it){
   var now=Date.now();
   if(!getSettings().parallel) pauseOtherRunning(it,now);
   it.segs=it.segs||[]; it.segs.push(newSegment(now)); it.running=true;
-  it.zone="doing"; justStart=it.id; saveThread(); renderToday();
+  it.zone="doing"; saveThread(); renderToday();
 }
 function pauseItem(it){
   if(!canEditThreadItem(it)) return;
@@ -2469,7 +2471,7 @@ function renderToday(){
   renderZones(items, live);
   renderStat(items, live);
   updateTick();
-  justDone=""; justStart="";        /* 这几个动画各自只播这一次 */
+  justDone="";        /* 完成动画只播一次 */
 }
 
 /* ---------- 三个区：正在做 / 待做 / 完成 ---------- */
@@ -2522,7 +2524,6 @@ function renderZones(items, live){
 function doingCard(it, live, range){
   var card=el("div","nowcard dragitem "+(it.running?"run":"pause")+(seen(it.id)?"":" in"));
   card.dataset.fid=it.id;
-  if(it.id===justStart) card.classList.add("lit");   /* 刚开始走表：圆点轻弹 */
   card.appendChild(el("span","pulse"));
 
   var main=el("div","nowmain");
@@ -2633,7 +2634,7 @@ function doneLabel(it){
 
 /* 换区/换顺序时，整页的卡片一起做位移过渡：
    被点的那张飞过去，其余的平滑补位，列表不会"跳" */
-var justDone="", justStart="";
+var justDone="";
 function noMotion(){
   return getSettings().motion==="reduced" || !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 }
@@ -2746,12 +2747,11 @@ function landPaper(g, node){
     node.style.visibility="";
     /* 刚才藏着的时候那几个落定动画已经悄悄播完了，现在重播一次给人看 */
     var dot=node.querySelector(".dot2");
-    var had={ sweep:node.classList.contains("sweep"), lit:node.classList.contains("lit"),
+    var had={ sweep:node.classList.contains("sweep"),
               draw:!!(dot && dot.classList.contains("draw")) };
-    node.classList.remove("sweep","lit"); if(dot) dot.classList.remove("draw");
+    node.classList.remove("sweep"); if(dot) dot.classList.remove("draw");
     void node.offsetWidth;
     if(had.sweep) node.classList.add("sweep");
-    if(had.lit)   node.classList.add("lit");
     if(had.draw)  dot.classList.add("draw");
     g.style.opacity="0";                          /* 纸片淡出，底下的真卡片露出来 */
     setTimeout(function(){ if(g.parentNode) g.parentNode.removeChild(g); }, 230);
@@ -2818,7 +2818,7 @@ function makeDraggable(node, it){
         ev.dataTransfer.setDragImage(blank, 0, 0);
       }catch(e){}
       paper=node.cloneNode(true);
-      paper.className=node.className.replace(/\b(in|sweep|lit)\b/g,"").trim()+" dragpaper";
+      paper.className=node.className.replace(/\b(in|sweep)\b/g,"").trim()+" dragpaper";
       paper.removeAttribute("data-fid");
       paper.style.width=r.width+"px";
       paper.style.height=r.height+"px";
@@ -2950,7 +2950,6 @@ function moveItem(id, zkey, idx, fly){
         var now=Date.now();
         if(!getSettings().parallel) pauseOtherRunning(it,now);
         it.segs=it.segs||[]; it.segs.push(newSegment(now)); it.running=true;
-        justStart=it.id;
       }
     }else{
       if(it.running){ closeSeg(it); it.running=false; }  /* 拖回待做＝停表 */
